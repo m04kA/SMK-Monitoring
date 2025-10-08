@@ -1,0 +1,94 @@
+# ==============================================
+# Prometheus Configuration for SMK Services
+# ==============================================
+
+global:
+  scrape_interval: 15s       # Как часто собирать метрики
+  evaluation_interval: 15s   # Как часто оценивать правила
+  external_labels:
+    cluster: 'smk'
+    environment: 'development'
+
+# Alertmanager configuration (опционально)
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets:
+#           - alertmanager:9093
+
+# Правила алертов (опционально)
+# rule_files:
+#   - '/etc/prometheus/rules/*.yml'
+#   - '/etc/prometheus/alerts/*.yml'
+
+# Scrape configurations
+scrape_configs:
+  # ======================
+  # Prometheus Self-Monitoring
+  # ======================
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          service: 'prometheus'
+
+  # ======================
+  # SMK-SellerService
+  # ======================
+  - job_name: 'sellerservice'
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['host.docker.internal:8081']
+        labels:
+          service: 'sellerservice'
+          team: 'backend'
+          instance: 'seller-1'
+
+  # ======================
+  # SMK-UserService
+  # ======================
+  - job_name: 'userservice'
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['host.docker.internal:8080']
+        labels:
+          service: 'userservice'
+          team: 'backend'
+          instance: 'user-1'
+
+  # ======================
+  # PostgreSQL Exporter - SellerService DB
+  # ======================
+  - job_name: 'postgres-seller'
+    static_configs:
+      - targets: ['postgres-exporter-seller:9187']
+        labels:
+          service: 'postgres'
+          database: 'smk_sellerservice'
+          instance: 'seller-db'
+
+  # ======================
+  # PostgreSQL Exporter - UserService DB
+  # ======================
+  - job_name: 'postgres-user'
+    static_configs:
+      - targets: ['postgres-exporter-user:9187']
+        labels:
+          service: 'postgres'
+          database: 'smk_userservice'
+          instance: 'user-db'
+
+  # ======================
+  # SMK-PriceService (закомментировано - в разработке)
+  # ======================
+  # - job_name: 'priceservice'
+  #   metrics_path: '/metrics'
+  #   scrape_interval: 15s
+  #   static_configs:
+  #     - targets: ['host.docker.internal:8082']
+  #       labels:
+  #         service: 'priceservice'
+  #         team: 'backend'
+  #         instance: 'price-1'

@@ -1,0 +1,18 @@
+# ==============================================
+# Grafana Dashboards Provisioning
+# ==============================================
+# Автоматически загружает dashboards из /var/lib/grafana/dashboards при старте
+
+apiVersion: 1
+
+providers:
+  - name: 'SMK Dashboards'
+    orgId: 1
+    folder: 'SMK Services'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: true
