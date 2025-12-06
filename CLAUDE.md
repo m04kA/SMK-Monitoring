@@ -1,10 +1,10 @@
 # CLAUDE.md
 
-Этот файл содержит инструкции для Claude Code при работе с репозиторием SMK-Monitoring.
+Этот файл содержит инструкции для Claude Code при работе с репозиторием SMC-Monitoring.
 
 ## Обзор проекта
 
-SMK-Monitoring - централизованная система мониторинга для всех микросервисов SMK (Smart Mobile Karwash). Система собирает метрики с UserService, SellerService, PriceService и предоставляет визуализацию через Grafana.
+SMC-Monitoring - централизованная система мониторинга для всех микросервисов SMC (Slot My Car). Система собирает метрики с UserService, SellerService, PriceService и предоставляет визуализацию через Grafana.
 
 **Статус проекта:** ✅ Базовая инфраструктура готова, подключен SellerService
 
@@ -19,7 +19,7 @@ SMK-Monitoring - централизованная система монитор�
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│              SMK-Monitoring (порт 3000)                  │
+│              SMC-Monitoring (порт 3000)                  │
 │                                                           │
 │  ┌─────────────┐         ┌──────────────┐               │
 │  │ Prometheus  │◄────────┤   Grafana    │               │
@@ -49,7 +49,7 @@ SMK-Monitoring - централизованная система монитор�
 ## Структура проекта
 
 ```
-SMK-Monitoring/
+SMC-Monitoring/
 ├── CLAUDE.md                       # Инструкции для Claude Code
 ├── README.md                       # Пользовательская документация
 ├── docker-compose.yml              # Оркестрация всех сервисов
@@ -73,7 +73,7 @@ SMK-Monitoring/
 
 ## Подключённые сервисы
 
-### ✅ SMK-SellerService (порт 8081)
+### ✅ SMC-SellerService (порт 8081)
 - **Статус**: Подключен
 - **Metrics endpoint**: `http://host.docker.internal:8081/metrics`
 - **Dashboard**: `grafana/dashboards/sellerservice.json`
@@ -84,14 +84,14 @@ SMK-Monitoring/
 - HTTP: `http_requests_total`, `http_request_duration_seconds`, `http_errors_total`
 - Database: `db_queries_total`, `db_query_duration_seconds`, `db_errors_total`, `db_connections_*`
 
-### ⏳ SMK-UserService (порт 8080)
+### ⏳ SMC-UserService (порт 8080)
 - **Статус**: Настроен в prometheus.yml, ожидает подключения
 - **Metrics endpoint**: `http://host.docker.internal:8080/metrics`
 - **Dashboard**: Требуется создать
 - **Database**: PostgreSQL на порту 5435
 - **Postgres Exporter**: `postgres-exporter-user:9188`
 
-### 🚧 SMK-PriceService (порт 8082)
+### 🚧 SMC-PriceService (порт 8082)
 - **Статус**: Закомментирован в конфигурации (в разработке)
 - **Требуется**: Реализовать Этап 1 (добавить метрики в сервис)
 
@@ -248,7 +248,7 @@ type Metrics struct {
 }
 
 func New(serviceName string) *Metrics {
-	// См. реализацию в SMK-SellerService/pkg/metrics/metrics.go
+	// См. реализацию в SMC-SellerService/pkg/metrics/metrics.go
 }
 ```
 
@@ -265,7 +265,7 @@ type DB struct {
 }
 
 func Wrap(db *sql.DB, metrics *metrics.Metrics, serviceName string) *DB {
-	// См. реализацию в SMK-SellerService/pkg/dbmetrics/dbmetrics.go
+	// См. реализацию в SMC-SellerService/pkg/dbmetrics/dbmetrics.go
 }
 ```
 
@@ -274,7 +274,7 @@ func Wrap(db *sql.DB, metrics *metrics.Metrics, serviceName string) *DB {
 package middleware
 
 func MetricsMiddleware(metrics *metrics.Metrics, serviceName string) func(http.Handler) http.Handler {
-	// См. реализацию в SMK-SellerService/internal/api/middleware/metrics.go
+	// См. реализацию в SMC-SellerService/internal/api/middleware/metrics.go
 }
 ```
 
@@ -301,9 +301,9 @@ router.Use(middleware.MetricsMiddleware(metricsCollector, cfg.Metrics.ServiceNam
 router.Handle(cfg.Metrics.Path, promhttp.Handler())
 ```
 
-### Этап 2: Добавление в SMK-Monitoring
+### Этап 2: Добавление в SMC-Monitoring
 
-**В репозитории SMK-Monitoring выполнить:**
+**В репозитории SMC-Monitoring выполнить:**
 
 1. **Обновить .env и .env.example:**
 ```bash
@@ -311,7 +311,7 @@ router.Handle(cfg.Metrics.Path, promhttp.Handler())
 YOURSERVICE_DB_PORT=5437
 YOURSERVICE_DB_USER=postgres
 YOURSERVICE_DB_PASSWORD=postgres
-YOURSERVICE_DB_NAME=smk_yourservice
+YOURSERVICE_DB_NAME=smc_yourservice
 YOURSERVICE_DB_SSLMODE=disable
 YOURSERVICE_SERVICE_PORT=8082
 ```
@@ -321,14 +321,14 @@ YOURSERVICE_SERVICE_PORT=8082
 # Добавить postgres-exporter для нового сервиса
 postgres-exporter-yourservice:
   image: prometheuscommunity/postgres-exporter:latest
-  container_name: smk-postgres-exporter-yourservice
+  container_name: smc-postgres-exporter-yourservice
   restart: unless-stopped
   ports:
     - "9189:9187"
   environment:
     DATA_SOURCE_NAME: "postgresql://${YOURSERVICE_DB_USER}:${YOURSERVICE_DB_PASSWORD}@${DOCKER_HOST_INTERNAL}:${YOURSERVICE_DB_PORT}/${YOURSERVICE_DB_NAME}?sslmode=${YOURSERVICE_DB_SSLMODE}"
   networks:
-    - smk-monitoring-network
+    - smc-monitoring-network
   extra_hosts:
     - "host.docker.internal:host-gateway"
 ```
@@ -352,7 +352,7 @@ postgres-exporter-yourservice:
     - targets: ['postgres-exporter-yourservice:9187']
       labels:
         service: 'postgres'
-        database: 'smk_yourservice'
+        database: 'smc_yourservice'
         instance: 'yourservice-db'
 ```
 
@@ -362,7 +362,7 @@ postgres-exporter-yourservice:
 cp grafana/dashboards/sellerservice.json grafana/dashboards/yourservice.json
 
 # Заменить "sellerservice" на "yourservice" во всех PromQL запросах
-# Обновить title: "SMK-YourService Metrics"
+# Обновить title: "SMC-YourService Metrics"
 ```
 
 5. **Перезапустить мониторинг:**
@@ -402,14 +402,14 @@ DOCKER_HOST_INTERNAL=host.docker.internal
 SELLER_DB_PORT=5436
 SELLER_DB_USER=postgres
 SELLER_DB_PASSWORD=postgres
-SELLER_DB_NAME=smk_sellerservice
+SELLER_DB_NAME=smc_sellerservice
 SELLER_DB_SSLMODE=disable
 
 # UserService DB
 USER_DB_PORT=5435
 USER_DB_USER=postgres
 USER_DB_PASSWORD=postgres
-USER_DB_NAME=smk_userservice
+USER_DB_NAME=smc_userservice
 USER_DB_SSLMODE=disable
 
 # Services
@@ -517,7 +517,7 @@ docker-compose restart grafana
 **Решение:**
 1. Проверьте что PostgreSQL запущен:
    ```bash
-   psql -h localhost -p 5436 -U postgres -d smk_sellerservice
+   psql -h localhost -p 5436 -U postgres -d smc_sellerservice
    ```
 
 2. Проверьте переменные в `.env`
@@ -568,10 +568,10 @@ sum(rate(db_errors_total[1m])) / sum(rate(db_queries_total[1m]))
 - [x] Конфигурация Prometheus для всех сервисов
 - [x] Grafana provisioning (datasources + dashboards)
 - [x] Dashboard для SellerService (2XX/4XX/5XX + DB метрики)
-- [x] Подключение SMK-SellerService с полной системой метрик
+- [x] Подключение SMC-SellerService с полной системой метрик
 - [x] PostgreSQL Exporter для SellerService и UserService
 - [x] Документация (README.md + CLAUDE.md)
-- [x] Интеграция метрик в SMK-SellerService:
+- [x] Интеграция метрик в SMC-SellerService:
   - [x] pkg/metrics - HTTP и DB метрики
   - [x] pkg/dbmetrics - обёртка над sql.DB с метриками
   - [x] pkg/dbmetrics/interfaces.go - общие интерфейсы DBExecutor и TxExecutor
@@ -580,31 +580,31 @@ sum(rate(db_errors_total[1m])) / sum(rate(db_queries_total[1m]))
   - [x] Поддержка транзакций через интерфейсы (совместимость sql.DB и dbmetrics.DB)
 
 ### ⏳ В планах:
-- [ ] Подключение SMK-UserService (добавить метрики в сервис)
+- [ ] Подключение SMC-UserService (добавить метрики в сервис)
 - [ ] Dashboard для UserService
 - [ ] Dashboard: Overview (все сервисы)
 - [ ] Dashboard: PostgreSQL (общий для всех БД)
 - [ ] Алерты в Prometheus (error rate, latency, service down)
-- [ ] Подключение SMK-PriceService (когда будет готов)
+- [ ] Подключение SMC-PriceService (когда будет готов)
 
 ## Важные ссылки
 
 - **Grafana**: http://localhost:3000 (admin/admin)
 - **Prometheus**: http://localhost:9090
 - **Prometheus Targets**: http://localhost:9090/targets
-- **SMK-SellerService**: http://localhost:8081/metrics
-- **SMK-UserService**: http://localhost:8080/metrics
+- **SMC-SellerService**: http://localhost:8081/metrics
+- **SMC-UserService**: http://localhost:8080/metrics
 - **Postgres Exporter (Seller)**: http://localhost:9187/metrics
 - **Postgres Exporter (User)**: http://localhost:9188/metrics
 
 ## Референсные репозитории
 
-- **SMK-SellerService**: `/Users/yapanarin/GolandProjects/SMK-SellerService`
+- **SMC-SellerService**: `/Users/yapanarin/GolandProjects/SMC-SellerService`
   - Эталонная реализация метрик
   - См. `pkg/metrics`, `pkg/dbmetrics`, `internal/api/middleware/metrics.go`
   - См. `claudeMetricHelp.md` для подробного плана
 
-- **SMK-UserService**: `/Users/yapanarin/GolandProjects/SMK-UserService`
+- **SMC-UserService**: `/Users/yapanarin/GolandProjects/SMC-UserService`
   - Требует добавления метрик по аналогии с SellerService
 
 ---
@@ -617,7 +617,7 @@ sum(rate(db_errors_total[1m])) / sum(rate(db_queries_total[1m]))
 
 ### 2025-10-08 - v1.0.0
 - ✅ Создана базовая инфраструктура (Prometheus + Grafana + PostgreSQL Exporter)
-- ✅ Реализована интеграция метрик в SMK-SellerService
+- ✅ Реализована интеграция метрик в SMC-SellerService
 - ✅ Создан dashboard для SellerService с 10 панелями
 - ✅ Настроена визуализация:
   - RPM графики: плавные линии (smooth) с заливкой 20%

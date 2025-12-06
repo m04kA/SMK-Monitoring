@@ -1,12 +1,12 @@
 # ==============================================
-# Prometheus Configuration for SMK Services
+# Prometheus Configuration for SMC Services
 # ==============================================
 
 global:
   scrape_interval: 15s       # Как часто собирать метрики
   evaluation_interval: 15s   # Как часто оценивать правила
   external_labels:
-    cluster: 'smk'
+    cluster: 'smc'
     environment: 'development'
 
 # Alertmanager configuration (опционально)
@@ -33,7 +33,7 @@ scrape_configs:
           service: 'prometheus'
 
   # ======================
-  # SMK-SellerService
+  # SMC-SellerService
   # ======================
   - job_name: 'sellerservice'
     metrics_path: '/metrics'
@@ -46,7 +46,7 @@ scrape_configs:
           instance: 'seller-1'
 
   # ======================
-  # SMK-UserService
+  # SMC-UserService
   # ======================
   - job_name: 'userservice'
     metrics_path: '/metrics'
@@ -66,7 +66,7 @@ scrape_configs:
       - targets: ['postgres-exporter-seller:9187']
         labels:
           service: 'postgres'
-          database: 'smk_sellerservice'
+          database: 'smc_sellerservice'
           instance: 'seller-db'
 
   # ======================
@@ -77,11 +77,11 @@ scrape_configs:
       - targets: ['postgres-exporter-user:9187']
         labels:
           service: 'postgres'
-          database: 'smk_userservice'
+          database: 'smc_userservice'
           instance: 'user-db'
 
   # ======================
-  # SMK-PriceService (закомментировано - в разработке)
+  # SMC-PriceService (закомментировано - в разработке)
   # ======================
   # - job_name: 'priceservice'
   #   metrics_path: '/metrics'

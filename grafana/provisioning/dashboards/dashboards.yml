@@ -6,9 +6,9 @@
 apiVersion: 1
 
 providers:
-  - name: 'SMK Dashboards'
+  - name: 'SMC Dashboards'
     orgId: 1
-    folder: 'SMK Services'
+    folder: 'SMC Services'
     type: file
     disableDeletion: false
     updateIntervalSeconds: 10

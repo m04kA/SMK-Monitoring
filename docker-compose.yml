@@ -6,7 +6,7 @@ services:
   # ======================
   prometheus:
     image: prom/prometheus:latest
-    container_name: smk-prometheus
+    container_name: smc-prometheus
     restart: unless-stopped
     ports:
       - "9090:9090"
@@ -23,7 +23,7 @@ services:
       - '--web.console.templates=/usr/share/prometheus/consoles'
       - '--web.enable-lifecycle'
     networks:
-      - smk-monitoring-network
+      - smc-monitoring-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
@@ -32,7 +32,7 @@ services:
   # ======================
   grafana:
     image: grafana/grafana:latest
-    container_name: smk-grafana
+    container_name: smc-grafana
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -50,42 +50,42 @@ services:
     depends_on:
       - prometheus
     networks:
-      - smk-monitoring-network
+      - smc-monitoring-network
 
   # ======================
-  # PostgreSQL Exporter для SMK-SellerService DB
+  # PostgreSQL Exporter для SMC-SellerService DB
   # ======================
   postgres-exporter-seller:
     image: prometheuscommunity/postgres-exporter:latest
-    container_name: smk-postgres-exporter-seller
+    container_name: smc-postgres-exporter-seller
     restart: unless-stopped
     ports:
       - "9187:9187"
     environment:
       DATA_SOURCE_NAME: "postgresql://${SELLER_DB_USER}:${SELLER_DB_PASSWORD}@${DOCKER_HOST_INTERNAL}:${SELLER_DB_PORT}/${SELLER_DB_NAME}?sslmode=${SELLER_DB_SSLMODE}"
     networks:
-      - smk-monitoring-network
+      - smc-monitoring-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
   # ======================
-  # PostgreSQL Exporter для SMK-UserService DB
+  # PostgreSQL Exporter для SMC-UserService DB
   # ======================
   postgres-exporter-user:
     image: prometheuscommunity/postgres-exporter:latest
-    container_name: smk-postgres-exporter-user
+    container_name: smc-postgres-exporter-user
     restart: unless-stopped
     ports:
       - "9188:9187"
     environment:
       DATA_SOURCE_NAME: "postgresql://${USER_DB_USER}:${USER_DB_PASSWORD}@${DOCKER_HOST_INTERNAL}:${USER_DB_PORT}/${USER_DB_NAME}?sslmode=${USER_DB_SSLMODE}"
     networks:
-      - smk-monitoring-network
+      - smc-monitoring-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
 networks:
-  smk-monitoring-network:
+  smc-monitoring-network:
     driver: bridge
 
 volumes:

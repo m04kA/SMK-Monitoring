@@ -1,6 +1,6 @@
 {
-  "title": "SMK-SellerService Metrics",
-  "tags": ["smk", "sellerservice", "backend"],
+  "title": "SMC-SellerService Metrics",
+  "tags": ["smc", "sellerservice", "backend"],
   "timezone": "browser",
   "schemaVersion": 38,
   "version": 2,

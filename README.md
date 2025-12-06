@@ -1,6 +1,6 @@
-# SMK-Monitoring
+# SMC-Monitoring
 
-Централизованная система мониторинга для всех микросервисов SMK (Smart Mobile Karwash).
+Централизованная система мониторинга для всех микросервисов SMC (Slot My Car).
 
 ## 📊 Что внутри
 
@@ -12,7 +12,7 @@
 
 ```
 ┌──────────────────────────────────────────┐
-│         SMK-Monitoring                    │
+│         SMC-Monitoring                    │
 │                                           │
 │  ┌─────────────┐    ┌──────────────┐    │
 │  │ Prometheus  │◄───┤   Grafana    │    │
@@ -38,7 +38,7 @@
 ### 1. Клонирование и настройка
 
 ```bash
-cd /Users/yapanarin/GolandProjects/SMK-Monitoring
+cd /Users/yapanarin/GolandProjects/SMC-Monitoring
 
 # Создать .env из примера
 cp .env.example .env
@@ -51,8 +51,8 @@ cp .env.example .env
 
 **Убедитесь что запущены микросервисы:**
 ```bash
-# SMK-SellerService должен работать на :8081
-# SMK-UserService должен работать на :8080
+# SMC-SellerService должен работать на :8081
+# SMC-UserService должен работать на :8080
 ```
 
 **Запуск мониторинга:**
@@ -80,7 +80,7 @@ docker-compose ps
 
 ## 📈 Дашборды
 
-### SMK-SellerService Metrics ✅
+### SMC-SellerService Metrics ✅
 
 **Панели 2XX Responses:**
 - **RPM (Requests Per Minute)** - Линейный график с разделением по endpoints
@@ -129,8 +129,8 @@ docker-compose ps
 
 Prometheus собирает метрики со следующих endpoints:
 
-- `http://host.docker.internal:8081/metrics` - SMK-SellerService
-- `http://host.docker.internal:8080/metrics` - SMK-UserService
+- `http://host.docker.internal:8081/metrics` - SMC-SellerService
+- `http://host.docker.internal:8080/metrics` - SMC-UserService
 - `http://postgres-exporter-seller:9187/metrics` - SellerService DB
 - `http://postgres-exporter-user:9187/metrics` - UserService DB
 
@@ -152,7 +152,7 @@ extra_hosts:
 ## 📂 Структура проекта
 
 ```
-SMK-Monitoring/
+SMC-Monitoring/
 ├── docker-compose.yml              # Основной файл для запуска всех сервисов
 ├── .env                            # Переменные окружения (не в git)
 ├── .env.example                    # Пример переменных окружения
@@ -297,10 +297,10 @@ pg_stat_database_tup_deleted
 1. Проверьте что PostgreSQL запущен:
    ```bash
    # SellerService DB
-   psql -h localhost -p 5436 -U postgres -d smk_sellerservice
+   psql -h localhost -p 5436 -U postgres -d smc_sellerservice
 
    # UserService DB
-   psql -h localhost -p 5435 -U postgres -d smk_userservice
+   psql -h localhost -p 5435 -U postgres -d smc_userservice
    ```
 
 2. Проверьте переменные окружения в `.env`:
@@ -342,7 +342,7 @@ pg_stat_database_tup_deleted
 
 ### 1. Добавьте метрики в сервис
 
-Следуйте примеру SMK-SellerService (см. `claudeMetricHelp.md`)
+Следуйте примеру SMC-SellerService (см. `claudeMetricHelp.md`)
 
 ### 2. Обновите Prometheus config
 
